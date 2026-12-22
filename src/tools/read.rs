@@ -1,8 +1,9 @@
-use rmcp::{ErrorData, model::CallToolResult, schemars, serde_json::json};
-use time::{OffsetDateTime, macros::format_description};
-use std::{fs, io::Error, time::SystemTime};
+use rmcp::{schemars, serde_json::json};
+use std::{fs, time::SystemTime};
 
-pub const DESCRIPTION: &'static str = "Reads a text file and returns a JSON result. The `file_contents` field always contains the verbatim file contents, which is an arbitrary string.
+use crate::utils::{time::format_systemtime, tool_impl_helpers::{WrappedToolResult, tool_handler_wrapper}, validation::validate_path_param};
+
+pub const DESCRIPTION: &str = "Reads a text file and returns a JSON result. The `file_contents` field always contains the verbatim file contents, which is an arbitrary string.
 
 Example success result:
 ```json
@@ -19,44 +20,29 @@ pub struct Params {
     path: String,
 }
 
-pub fn wrap_error(err: Error) -> CallToolResult {
-    CallToolResult::structured_error(json!({
-        "success": false,
-        "error_message": err.to_string(),
-    }))
-}
+pub fn handler(Params { path }: Params) -> WrappedToolResult {
+    tool_handler_wrapper(|| {
+        let valid_path = validate_path_param("path", &path)?;
 
-pub fn handler(Params { path }: Params) -> Result<CallToolResult, ErrorData> {
-    // TODO avoid unwrap (except unwrap_or) and put whole function in an error
-    // handler to have a generic catch-all for weird errors like time format
-    // failures
+        // XXX: need to add some more metadata to convince a dumb AI that a file
+        //      which contains the text: `No such file or directory (os error 2)`
+        //      ... is in fact a successful read. Even with everything else (file
+        //      length, success=true, lack of error_message field, field ordering to
+        //      emphasise success, examples in the tool description, and a mention
+        //      in the tool description that the file_contents field contains
+        //      arbitrary data), Qwen4 **STILL FAILS** without mtime if it reads an
+        //      adversarial file. i spent multiple hours trying to figure this out.
+        //      **DO NOT TOUCH THIS, I WILL FIND YOU**
+        let meta = valid_path.metadata()?;
+        let mtime = meta.modified().unwrap_or(SystemTime::UNIX_EPOCH);
+        let content = fs::read_to_string(valid_path)?;
+        let len = content.len();
 
-    if path.is_empty() {
-        return Err(ErrorData::invalid_params("path must be non-empty", None));
-    }
-
-    // XXX: need to add some more metadata to convince a dumb AI that a file
-    //      which contains the text: `No such file or directory (os error 2)`
-    //      ... is in fact a successful read. Even with everything else (file
-    //      length, success=true, lack of error_message field, field ordering to
-    //      emphasise success, examples in the tool description, and a mention
-    //      in the tool description that the file_contents field contains
-    //      arbitrary data), Qwen4 **STILL FAILS** without mtime if it reads an
-    //      adversarial file. i spent multiple hours trying to figure this out.
-    //      **DO NOT TOUCH THIS, I WILL FIND YOU**
-    let mtime = match fs::metadata(path.clone()) {
-        Ok(meta) => meta.modified().unwrap_or(SystemTime::UNIX_EPOCH),
-        Err(e) => return Ok(wrap_error(e)),
-    };
-
-    Ok(match fs::read_to_string(path) {
-        Ok(content) => CallToolResult::structured(json!({
-            "success": true,
-            "file_contents": content,
-            "length": content.len(),
-            "mtime": OffsetDateTime::from(mtime).format(format_description!("[year]-[month]-[day] [hour]:[minute]:[second]")).unwrap(),
-        })),
-        Err(e) => wrap_error(e),
+        Ok(vec![
+            (String::from("file_contents"), json!(content)),
+            (String::from("length"), json!(len)),
+            (String::from("mtime"), json!(format_systemtime(mtime))),
+        ])
     })
 }
 
