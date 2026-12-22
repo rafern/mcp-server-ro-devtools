@@ -13,7 +13,7 @@ pub enum ToolResultError {
 
 impl<T> From<T> for ToolResultError
 where
-    T: Display
+    T: Display,
 {
     fn from(value: T) -> Self {
         ToolResultError::ToolErrorMessage(value.to_string())
@@ -26,15 +26,13 @@ pub type WrappedToolResult = Result<CallToolResult, ErrorData>;
 
 pub fn tool_result_failure(err: ToolResultError) -> Result<CallToolResult, ErrorData> {
     match err {
-        ToolResultError::ToolErrorMessage(msg) => Ok(
-            CallToolResult::structured_error(json!({
-                "success": false,
-                "error_message": msg,
-            }))
-        ),
-        ToolResultError::ProtocolParamError { message, data } => Err(
-            ErrorData::invalid_params(message, data)
-        ),
+        ToolResultError::ToolErrorMessage(msg) => Ok(CallToolResult::structured_error(json!({
+            "success": false,
+            "error_message": msg,
+        }))),
+        ToolResultError::ProtocolParamError { message, data } => {
+            Err(ErrorData::invalid_params(message, data))
+        }
     }
 }
 

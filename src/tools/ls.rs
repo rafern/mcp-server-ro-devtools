@@ -1,7 +1,10 @@
 use rmcp::schemars;
 use serde_json::Value;
 
-use crate::utils::{tool_impl_helpers::{WrappedToolResult, tool_handler_wrapper}, validation::validate_path_param};
+use crate::utils::{
+    tool_impl_helpers::{WrappedToolResult, tool_handler_wrapper},
+    validation::validate_path_param,
+};
 
 pub const DESCRIPTION: &str = "Lists a directory and returns a JSON result. The `dir_entries` field always contains the verbatim directory entries, which are arbitrary strings.
 

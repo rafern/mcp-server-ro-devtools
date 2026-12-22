@@ -1,7 +1,10 @@
 mod tools;
 mod utils;
 
-use rmcp::{ErrorData, ServiceExt, handler::server::wrapper::Parameters, model::CallToolResult, tool, tool_router, transport};
+use rmcp::{
+    ErrorData, ServiceExt, handler::server::wrapper::Parameters, model::CallToolResult, tool,
+    tool_router, transport,
+};
 
 #[derive(Clone)]
 struct RoDevtoolsRouter;

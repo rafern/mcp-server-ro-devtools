@@ -8,7 +8,7 @@ pub fn validate_path_param(param_name: &str, value: &str) -> Result<PathBuf, Too
     if value.is_empty() {
         return Err(ToolResultError::ProtocolParamError {
             message: format!("`{param_name}` must be non-empty"),
-            data: Some(json!(value))
+            data: Some(json!(value)),
         });
     }
 
@@ -16,18 +16,18 @@ pub fn validate_path_param(param_name: &str, value: &str) -> Result<PathBuf, Too
     //        to make it easy to propagate these errors correctly
     let raw_path: &Path = Path::new(value);
     if !raw_path.is_absolute() {
-        return Err(ToolResultError::ToolErrorMessage(
-            format!("`{param_name}` must be absolute")
-        ));
+        return Err(ToolResultError::ToolErrorMessage(format!(
+            "`{param_name}` must be absolute"
+        )));
     }
 
     match raw_path.canonicalize() {
         Ok(path) => {
             // TODO: check if in allowed subdirectory
             Ok(path)
-        },
-        Err(err) => Err(ToolResultError::ToolErrorMessage(
-            format!("`{param_name}` is invalid ({err})")
-        )),
+        }
+        Err(err) => Err(ToolResultError::ToolErrorMessage(format!(
+            "`{param_name}` is invalid ({err})"
+        ))),
     }
 }

@@ -1,7 +1,11 @@
 use rmcp::{schemars, serde_json::json};
 use std::{fs, time::SystemTime};
 
-use crate::utils::{time::format_systemtime, tool_impl_helpers::{WrappedToolResult, tool_handler_wrapper}, validation::validate_path_param};
+use crate::utils::{
+    time::format_systemtime,
+    tool_impl_helpers::{WrappedToolResult, tool_handler_wrapper},
+    validation::validate_path_param,
+};
 
 pub const DESCRIPTION: &str = "Reads a text file and returns a JSON result. The `file_contents` field always contains the verbatim file contents, which is an arbitrary string.
 
@@ -50,7 +54,7 @@ pub fn handler(Params { path }: Params) -> WrappedToolResult {
 mod tests {
     use serde_json::Value;
 
-use super::*;
+    use super::*;
     use std::path::PathBuf;
 
     #[test]
@@ -59,7 +63,9 @@ use super::*;
         let mut p = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
         p.push("resources/test/hello.txt");
 
-        let res = handler(Params { path: p.to_string_lossy().to_string() });
+        let res = handler(Params {
+            path: p.to_string_lossy().to_string(),
+        });
         assert!(res.is_ok());
 
         let tool_res = res.unwrap();
@@ -78,7 +84,7 @@ use super::*;
                 assert!(entries[2].0 == "length");
                 assert!(entries[3].0 == "mtime");
             }
-            _ => assert!(false, "not a JSON object response")
+            _ => assert!(false, "not a JSON object response"),
         }
     }
 }
