@@ -18,6 +18,11 @@ struct RoDevtoolsRouter;
 
 #[tool_router(server_handler)]
 impl RoDevtoolsRouter {
+    #[tool(description = tools::code_mode::DESCRIPTION)]
+    fn code_mode(&self, params: Parameters<tools::code_mode::Params>) -> Result<CallToolResult, ErrorData> {
+        tools::code_mode::handler(params.0)
+    }
+
     #[tool(description = tools::ls::DESCRIPTION)]
     fn ls(&self, params: Parameters<tools::ls::Params>) -> Result<CallToolResult, ErrorData> {
         tools::ls::handler(params.0)
