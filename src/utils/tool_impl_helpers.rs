@@ -1,7 +1,7 @@
 use std::fmt::Display;
 
-use rmcp::{ErrorData, model::CallToolResult, serde_json::json};
-use serde_json::{Map, Value};
+use rmcp::{ErrorData, model::CallToolResult};
+use serde_json::{Map, Value, json};
 
 pub enum ToolResultError {
     ToolErrorMessage(String),
@@ -17,6 +17,15 @@ where
 {
     fn from(value: T) -> Self {
         ToolResultError::ToolErrorMessage(value.to_string())
+    }
+}
+
+impl Into<ErrorData> for ToolResultError {
+    fn into(self) -> ErrorData {
+        match self {
+            ToolResultError::ToolErrorMessage(msg) => ErrorData::internal_error(msg, None),
+            ToolResultError::ProtocolParamError { message, data } => ErrorData::invalid_params(message, data),
+        }
     }
 }
 

@@ -1,5 +1,6 @@
-use rmcp::{schemars, serde_json::json};
+use rmcp::schemars;
 use std::{fs, time::SystemTime};
+use serde_json::json;
 
 use crate::utils::{
     time::format_systemtime,
@@ -21,6 +22,7 @@ Example failure result:
 
 #[derive(Debug, serde::Deserialize, schemars::JsonSchema)]
 pub struct Params {
+    /// Absolute path to file
     path: String,
 }
 
