@@ -5,8 +5,8 @@ edition = "2024"
 
 [dependencies]
 anyhow = "1.0.105"
-rmcp = { version = "3.16.0", features = ["server", "transport-io"] }
+rmcp = { version = "3.16.0", features = ["macros", "server", "transport-io"], default-features = false }
 serde = "1.0.230"
-serde_json = { version = "1.0.157", features = ["preserve_order"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"], default-features = false }
 time = { version = "0.3.55", features = ["formatting", "macros"] }
-tokio = { version = "1.55.0", features = ["rt-multi-thread"] }
+tokio = { version = "1.55.0", default-features = false, features = ["rt-multi-thread"] }

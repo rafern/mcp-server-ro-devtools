@@ -21,6 +21,7 @@ Example failure result:
 
 #[derive(Debug, serde::Deserialize, schemars::JsonSchema)]
 pub struct Params {
+    /// Absolute path to file
     path: String,
 }
 

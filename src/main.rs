@@ -13,6 +13,9 @@ struct RoDevtoolsRouter;
 //      how to use a tool every time. this might even remove the need to include
 //      mtime in the read tool, since the tool has usage in more standard format
 
+// TODO implement code mode. nobody supports passing outputSchema to LLMs, and
+//      native tool calling is very inneficient
+
 #[tool_router(server_handler)]
 impl RoDevtoolsRouter {
     #[tool(description = tools::ls::DESCRIPTION)]
