@@ -2,9 +2,7 @@ use rmcp::{schemars, serde_json::json};
 use std::{fs, time::SystemTime};
 
 use crate::utils::{
-    time::format_systemtime,
-    tool_impl_helpers::{WrappedToolResult, tool_handler_wrapper},
-    validation::validate_path_param,
+    logger::Logger, time::format_systemtime, tool_impl_helpers::{WrappedToolResult, tool_handler_wrapper}, validation::validate_path_param
 };
 
 pub const DESCRIPTION: &str = "Reads a text file and returns a JSON result. The `file_contents` field always contains the verbatim file contents, which is an arbitrary string.
@@ -25,7 +23,9 @@ pub struct Params {
     path: String,
 }
 
-pub fn handler(Params { path }: Params) -> WrappedToolResult {
+pub fn handler(Params { path }: Params, logger: &mut Logger) -> WrappedToolResult {
+    let _ = logger.info(format!("read called: {path}"));
+
     tool_handler_wrapper(|| {
         let valid_path = validate_path_param("path", &path)?;
 
@@ -64,6 +64,7 @@ mod tests {
         let mut p = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
         p.push("resources/test/hello.txt");
 
+        // FIXME
         let res = handler(Params {
             path: p.to_string_lossy().to_string(),
         });

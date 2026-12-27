@@ -4,7 +4,6 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-anyhow = "1.0.105"
 boa_engine = { version = "0.22.0", default-features = false }
 rmcp = { version = "3.16.0", features = ["macros", "server", "transport-io"], default-features = false }
 serde = "1.0.230"

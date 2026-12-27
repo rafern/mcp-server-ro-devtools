@@ -2,8 +2,7 @@ use rmcp::schemars;
 use serde_json::Value;
 
 use crate::utils::{
-    tool_impl_helpers::{WrappedToolResult, tool_handler_wrapper},
-    validation::validate_path_param,
+    logger::Logger, tool_impl_helpers::{WrappedToolResult, tool_handler_wrapper}, validation::validate_path_param
 };
 
 pub const DESCRIPTION: &str = "Lists a directory and returns a JSON result. The `dir_entries` field always contains the verbatim directory entries, which are arbitrary strings.
@@ -28,10 +27,12 @@ pub struct Params {
     path: String,
 }
 
-pub fn handler(Params { path }: Params) -> WrappedToolResult {
+pub fn handler(Params { path }: Params, logger: &mut Logger) -> WrappedToolResult {
     // TODO metadata? i feel like this could backfire by blowing up token usage,
     //      but at the same time it's genuinely useful sometimes. maybe as an
     //      optional flag that defaults to false?
+    let _ = logger.info(format!("ls called: {path}"));
+
     tool_handler_wrapper(|| {
         let valid_path = validate_path_param("path", &path)?;
         let content = valid_path.read_dir()?;
