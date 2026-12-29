@@ -32,17 +32,32 @@ pub struct Params {
 }
 
 enum CodeModeResult {
-    SuccessValue { value: Option<Value> },
-    FailureValue { message: String, value: Option<Value> },
+    SuccessValue(Option<Value>),
+    FailureValue(Option<Value>),
+    PendingValue,
+}
+
+impl Into<Result<Value, ToolResultError>> for CodeModeResult {
+    fn into(self) -> Result<Value, ToolResultError> {
+        match self {
+            CodeModeResult::SuccessValue(value) => Ok(value.unwrap_or(Value::Null)),
+            CodeModeResult::FailureValue(value) => Err(
+                ToolResultError::ToolErrorMessageWithValue {
+                    message: "Runtime error: rejected Promise returned".into(),
+                    value: value.unwrap_or(Value::Null)
+                }
+            ),
+            CodeModeResult::PendingValue => Err(
+                ToolResultError::ToolErrorMessage("Runtime error: pending Promise returned".into())
+            ),
+        }
+    }
 }
 
 fn val_to_codemode_result(mut val: JsValue, context: &mut Context, mut is_error: bool) -> CodeModeResult {
     while let Some(promise) = val.as_promise() {
         match promise.state() {
-            PromiseState::Pending => return CodeModeResult::FailureValue {
-                message: "Runtime error: pending Promise returned".into(),
-                value: None
-            },
+            PromiseState::Pending => return CodeModeResult::PendingValue,
             PromiseState::Fulfilled(wrapped_val) => val = wrapped_val,
             PromiseState::Rejected(wrapped_val) => {
                 val = wrapped_val;
@@ -52,26 +67,9 @@ fn val_to_codemode_result(mut val: JsValue, context: &mut Context, mut is_error:
     }
 
     if is_error {
-        CodeModeResult::FailureValue {
-            message: "Runtime error: rejected Promise returned".into(),
-            value: val.to_json(context).unwrap_or(None)
-        }
+        CodeModeResult::FailureValue(val.to_json(context).unwrap_or(None))
     } else {
-        CodeModeResult::SuccessValue {
-            value: val.to_json(context).unwrap_or(None)
-        }
-    }
-}
-
-fn codemode_result_to_tool_result(res: CodeModeResult) -> Result<Value, ToolResultError> {
-    match res {
-        CodeModeResult::SuccessValue { value } => Ok(value.unwrap_or(Value::Null)),
-        CodeModeResult::FailureValue { message, value } => Err(
-            ToolResultError::ToolErrorMessageWithValue {
-                message,
-                value: value.unwrap_or(Value::Null)
-            }
-        ),
+        CodeModeResult::SuccessValue(val.to_json(context).unwrap_or(None))
     }
 }
 
@@ -87,20 +85,18 @@ fn eval_module(code: String) -> Result<Value, ToolResultError> {
 
     match promise.state() {
         PromiseState::Pending => {
-            Err(ToolResultError::ToolErrorMessage("Runtime error: module didn't execute".into()))
+            CodeModeResult::PendingValue.into()
         },
         PromiseState::Fulfilled(_) => {
-            // TODO signal non-serialisable values somehow (maybe
-            //      "is_undefined" field, or explain that missing=undefined
-            //      in the tool definition?)
+            // XXX the promise value is always undefined (unlike errors from
+            //     rejections/throws), so get the default export instead
             match module.namespace(&mut context).get(js_string!("default"), &mut context) {
-                Ok(val) => codemode_result_to_tool_result(val_to_codemode_result(val, &mut context, false)),
+                Ok(val) => val_to_codemode_result(val, &mut context, false).into(),
                 Err(_) => Ok(Value::Null),
             }
         },
         PromiseState::Rejected(val) => {
-            // TODO signal non-serialisable values somehow
-            codemode_result_to_tool_result(val_to_codemode_result(val, &mut context, true))
+            val_to_codemode_result(val, &mut context, true).into()
         },
     }
 }
@@ -115,3 +111,5 @@ pub fn handler(Params { code }: Params, logger: &mut Logger) -> WrappedToolResul
         }
     })
 }
+
+// TODO tests

@@ -4,6 +4,8 @@ use rmcp::{ErrorData, model::CallToolResult};
 use serde_json::{Map, Value};
 
 pub enum ToolResultError {
+    // TODO remove ToolErrorMessage, rename ToolErrorMessageWithValue to
+    //      ToolErrorMessage
     ToolErrorMessage(String),
     ToolErrorMessageWithValue {
         message: String,
