@@ -23,9 +23,7 @@ pub struct Params {
     path: String,
 }
 
-pub fn handler(Params { path }: Params, logger: &mut Logger) -> WrappedToolResult {
-    let _ = logger.info(format!("read called: {path}"));
-
+pub fn handler(Params { path }: Params) -> WrappedToolResult {
     tool_handler_wrapper(|| {
         let valid_path = validate_path_param("path", &path)?;
 

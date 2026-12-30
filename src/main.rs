@@ -1,3 +1,4 @@
+mod native_tools;
 mod tools;
 mod utils;
 
@@ -23,19 +24,9 @@ struct RoDevtoolsRouter;
 
 #[tool_router(server_handler)]
 impl RoDevtoolsRouter {
-    #[tool(description = tools::code_mode::DESCRIPTION)]
-    fn code_mode(&self, params: Parameters<tools::code_mode::Params>) -> Result<CallToolResult, ErrorData> {
-        tools::code_mode::handler(params.0, &mut LOGGER.get().unwrap().lock().unwrap())
-    }
-
-    #[tool(description = tools::ls::DESCRIPTION)]
-    fn ls(&self, params: Parameters<tools::ls::Params>) -> Result<CallToolResult, ErrorData> {
-        tools::ls::handler(params.0, &mut LOGGER.get().unwrap().lock().unwrap())
-    }
-
-    #[tool(description = tools::read::DESCRIPTION)]
-    fn read(&self, params: Parameters<tools::read::Params>) -> Result<CallToolResult, ErrorData> {
-        tools::read::handler(params.0, &mut LOGGER.get().unwrap().lock().unwrap())
+    #[tool(description = native_tools::code_mode::DESCRIPTION)]
+    fn code_mode(&self, params: Parameters<native_tools::code_mode::Params>) -> Result<CallToolResult, ErrorData> {
+        native_tools::code_mode::handler(params.0, &mut LOGGER.get().unwrap().lock().unwrap())
     }
 }
 
